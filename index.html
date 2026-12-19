@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#3b1d4a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="شکرگزاری">
+<title>دفتر شکرگزاری من</title>
+<meta name="description" content="A personal Persian gratitude journal app, right-to-left. Each day you write three things you are grateful for, one good moment and one small step of progress, pick a mood and tick personal goals. It reminds you of past good moments, shows a streak and a 30-day strip, and keeps a searchable history. Warm saffron and plum design, like a daily journal or habit tracker.">
+<style>
+@font-face{font-family:Vazirmatn;src:url('Vazirmatn-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url('Vazirmatn-Medium.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url('Vazirmatn-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fffaf2,#1b1022);--card:light-dark(#ffffff,#2a1a33);--ink:light-dark(#2b1633,#f6ecf7);--mute:light-dark(#7a6580,#bfaac4);--sun:#f4b23a;--plum:light-dark(#3b1d4a,#4a2659);--pom:light-dark(#d93a55,#ff6b84);--line:light-dark(#efe3d6,#3d2848);--soft:light-dark(#fff1d6,#3a2440)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Vazirmatn,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--plum);color:#fff6e8;padding:calc(28px + env(safe-area-inset-top)) 0 64px;position:relative;overflow:hidden}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+header h1{font-size:clamp(30px,6vw,44px);line-height:1.15;margin:0 0 6px;font-weight:700}
+#date{margin:0;color:#e9cfa0;font-weight:500}
+.sun{width:clamp(96px,22vw,150px);height:auto}
+.sun circle.core{fill:var(--sun)}
+.sun .rays{stroke:var(--sun);stroke-width:5;stroke-linecap:round;transform-origin:60px 60px;animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.stat{background:#ffffff1a;border-radius:14px;padding:8px 14px}
+.stat b{font-size:22px;color:var(--sun);margin-inline-end:6px}
+</style>
+<header>
+  <div class="wrap">
+    <div>
+      <h1 id="hello">سلام، خوش اومدی</h1>
+      <p id="date"></p>
+      <div class="stats">
+        <div class="stat"><b id="streak">۰</b>روز پشت سر هم</div>
+        <div class="stat"><b id="total">۰</b>روز نوشته‌شده</div>
+      </div>
+    </div>
+    <svg class="sun" viewBox="0 0 120 120" aria-hidden="true">
+      <g class="rays"><line x1="60" y1="6" x2="60" y2="20"/><line x1="60" y1="100" x2="60" y2="114"/><line x1="6" y1="60" x2="20" y2="60"/><line x1="100" y1="60" x2="114" y2="60"/><line x1="22" y1="22" x2="32" y2="32"/><line x1="88" y1="88" x2="98" y2="98"/><line x1="22" y1="98" x2="32" y2="88"/><line x1="88" y1="32" x2="98" y2="22"/></g>
+      <circle class="core" cx="60" cy="60" r="28"/>
+      <path d="M48 64q12 12 24 0" stroke="#3b1d4a" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="50" cy="54" r="3.5" fill="#3b1d4a"/><circle cx="70" cy="54" r="3.5" fill="#3b1d4a"/>
+    </svg>
+  </div>
+</header>
+
+<style>
+main{margin-top:-40px;position:relative}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:16px;box-shadow:0 6px 24px #3b1d4a14}
+.card h2{font-size:20px;margin:0 0 4px;line-height:1.4}
+.card .sub{color:var(--mute);margin:0 0 14px;font-size:15px}
+#remember{background:var(--sun);color:#2b1633;border:0}
+#remember .sub{color:#5a3a1a}
+#remText{font-size:19px;font-weight:500;margin:6px 0 12px;white-space:pre-wrap}
+.ghost{background:transparent;border:1.5px solid currentColor;border-radius:12px;padding:8px 16px;min-height:44px}
+#nudge{display:none;background:var(--pom);color:#fff;border:0}
+#nudge.on{display:block}
+#nudge h2{color:#fff}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;margin-bottom:16px;position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:5}
+.tabs button{flex:1;border:0;background:transparent;border-radius:12px;min-height:44px;font-weight:500;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--plum);color:#fff6e8}
+.view{display:none}.view.on{display:block}
+</style>
+<main class="wrap">
+  <section class="card" id="nudge" aria-live="polite">
+    <h2>هنوز امروز چیزی ننوشتی</h2>
+    <p class="sub" style="color:#ffe6ea;margin:0">یه دقیقه وقت بذار، فقط سه چیز کوچیک که بابتش ممنونی.</p>
+  </section>
+
+  <section class="card" id="remember" hidden>
+    <h2>یادت هست؟</h2>
+    <p class="sub" id="remDate"></p>
+    <p id="remText"></p>
+    <button class="ghost" id="remNext" type="button">یه لحظه‌ی خوب دیگه</button>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-v="today" aria-selected="true" type="button">امروز</button>
+    <button role="tab" data-v="past" aria-selected="false" type="button">گذشته</button>
+    <button role="tab" data-v="goals" aria-selected="false" type="button">هدف‌ها</button>
+    <button role="tab" data-v="me" aria-selected="false" type="button">من</button>
+  </nav>
+
+<style>
+.prompt{background:var(--soft);border-radius:14px;padding:12px 14px;margin:0 0 16px;font-weight:500}
+label.lb{display:block;font-weight:700;margin:14px 0 6px}
+.g{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.g span{flex:none;width:30px;height:30px;border-radius:50%;background:var(--sun);color:#2b1633;display:grid;place-items:center;font-weight:700}
+input[type=text],input[type=time],input[type=search],textarea{width:100%;font-size:16px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px}
+input:focus,textarea:focus{border-color:var(--sun);outline:none}
+textarea{resize:vertical;min-height:84px}
+.moods{display:flex;gap:8px;flex-wrap:wrap}
+.moods button{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;min-height:44px;padding:6px 14px}
+.moods button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#2b1633;font-weight:700}
+.checks label{display:flex;gap:10px;align-items:center;padding:8px 0;min-height:44px}
+.checks input{width:22px;height:22px;accent-color:var(--pom)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+#saved{color:var(--mute);font-size:14px}
+.back{display:none}.back.on{display:inline-block}
+.strip{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:5px}
+.strip i{aspect-ratio:1;border-radius:6px;background:var(--line)}
+.strip i.f{background:var(--sun)}.strip i.t{outline:2px solid var(--pom);outline-offset:1px}
+</style>
+  <section class="view on" id="v-today">
+    <div class="card">
+      <h2 id="dayTitle">امروز</h2>
+      <p class="sub" id="dayDate"></p>
+      <p class="prompt" id="prompt"></p>
+
+      <label class="lb">سه چیزی که امروز بابتشون شکرگزارم</label>
+      <div class="g"><span>۱</span><input type="text" id="g0" placeholder="مثلاً یه چای داغ کنار پنجره"></div>
+      <div class="g"><span>۲</span><input type="text" id="g1" placeholder="آدمی که امروز حالمو خوب کرد"></div>
+      <div class="g"><span>۳</span><input type="text" id="g2" placeholder="چیزی که معمولاً نمی‌بینمش"></div>
+
+      <label class="lb" for="moment">لحظه‌ی خوب امروز</label>
+      <textarea id="moment" placeholder="یه لحظه که دلت خواست نگهش داری…"></textarea>
+
+      <label class="lb" for="step">یه قدم کوچیک که امروز برای پیشرفتم برداشتم</label>
+      <textarea id="step" placeholder="هر چقدر کوچیک، مهمه"></textarea>
+
+      <label class="lb">حالم امروز</label>
+      <div class="moods" id="moods"></div>
+
+      <div id="goalChecks" hidden>
+        <label class="lb">هدف‌هام، امروز</label>
+        <div class="checks" id="checks"></div>
+      </div>
+
+      <div class="row">
+        <span id="saved">خودکار ذخیره می‌شه</span>
+        <button class="ghost back" id="toToday" type="button">برگشت به امروز</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>۳۰ روز اخیر</h2>
+      <p class="sub">هر خونه‌ی زرد یعنی اون روز به خودت سر زدی.</p>
+      <div class="strip" id="strip"></div>
+    </div>
+  </section>
+
+<style>
+.entry{border-top:1px solid var(--line);padding:14px 0}
+.entry:first-of-type{border-top:0}
+.entry h3{font-size:16px;margin:0 0 6px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.entry h3 small{color:var(--mute);font-weight:400}
+.entry ul{margin:0 0 6px;padding-inline-start:20px}
+.entry p{margin:4px 0;white-space:pre-wrap}
+.entry .k{color:var(--pom);font-weight:700}
+.entry button{border:0;background:none;color:var(--pom);font-weight:500;padding:6px 0;min-height:44px}
+.empty{color:var(--mute);text-align:center;padding:20px 0}
+</style>
+  <section class="view" id="v-past">
+    <div class="card">
+      <h2>دفتر لحظه‌های خوب</h2>
+      <p class="sub">همه‌ی روزهایی که نوشتی. می‌تونی جستجو کنی یا یه روز رو باز کنی و ویرایشش کنی.</p>
+      <input type="search" id="q" placeholder="جستجو، مثلاً «مامان» یا «دریا»">
+      <div id="list"></div>
+    </div>
+  </section>
+
+<style>
+.goal{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:10px 0}
+.goal:first-child{border-top:0}
+.goal span{flex:1}
+.goal em{font-style:normal;color:var(--mute);font-size:14px}
+.goal button{border:0;background:none;color:var(--pom);min-height:44px;padding:0 8px}
+.add{display:flex;gap:8px;margin-top:12px}
+.btn{background:var(--plum);color:#fff6e8;border:0;border-radius:12px;padding:8px 18px;min-height:44px;font-weight:500;flex:none}
+</style>
+  <section class="view" id="v-goals">
+    <div class="card">
+      <h2>هدف‌هام</h2>
+      <p class="sub">تا پنج هدف شخصی بنویس. هر روز توی صفحه‌ی «امروز» تیکشون می‌زنی و اینجا می‌بینی چند بار بهشون رسیدی.</p>
+      <div id="goals"></div>
+      <form class="add" id="addGoal">
+        <input type="text" id="newGoal" placeholder="مثلاً ۲۰ دقیقه کتاب خوندن">
+        <button class="btn" type="submit">اضافه کن</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="view" id="v-me">
+    <div class="card">
+      <h2>این دفتر مال توئه</h2>
+      <p class="sub">نوشته‌هات فقط روی همین گوشی ذخیره می‌شن و جایی فرستاده نمی‌شن.</p>
+      <label class="lb" for="name">اسمت</label>
+      <input type="text" id="name" placeholder="چی صدات کنم؟">
+      <label class="lb" for="remind">ساعت یادآوری روزانه</label>
+      <input type="time" id="remind" value="21:00" style="direction:ltr">
+      <p class="sub" style="margin-top:6px">از این ساعت به بعد، اگه هنوز ننوشته باشی، بالای صفحه یادت میارم.</p>
+      <div class="row">
+        <button class="ghost" id="copy" type="button">کپی همه‌ی نوشته‌ها</button>
+        <span id="copied" class="sub" style="margin:0"></span>
+      </div>
+      <label class="lb">پشتیبان</label>
+      <p class="sub" style="margin-top:0">هر چند وقت یه بار فایل پشتیبان بگیر. اگه برنامه پاک بشه یا گوشی عوض کنی، با «بازگردانی» همه‌چی برمی‌گرده.</p>
+      <div class="row" style="margin-top:0">
+        <button class="ghost" id="backup" type="button">گرفتن فایل پشتیبان</button>
+        <label class="ghost" style="display:inline-flex;align-items:center;cursor:pointer">بازگردانی از فایل<input type="file" id="restore" accept=".json,application/json" hidden></label>
+      </div>
+      <p class="sub" id="bmsg" style="margin-top:8px"></p>
+    </div>
+  </section>
+</main>
+
+<style>footer{color:var(--mute);text-align:center;font-size:14px;padding:16px 0 calc(40px + env(safe-area-inset-bottom))}</style>
+<footer class="wrap" id="where">ذخیره روی همین گوشی</footer>
+
+<script>
+{
+const $ = i => document.getElementById(i);
+const fa = n => Number(n).toLocaleString('fa-IR');
+const pad = n => String(n).padStart(2,'0');
+const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const dateOf = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y,m-1,d); };
+const faDate = (k,o={weekday:'long',day:'numeric',month:'long',year:'numeric'}) => {
+  const p = {}; new Intl.DateTimeFormat('fa-IR-u-ca-persian',o).formatToParts(dateOf(k)).forEach(x => p[x.type] = x.value);
+  return [p.weekday, p.day, p.month, p.year].filter(Boolean).join(' ');
+};
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const PROMPTS = [
+  'کی امروز بی‌دلیل مهربون بود؟',
+  'یه چیز ساده که اگه نبود دلت براش تنگ می‌شد چیه؟',
+  'بدنت امروز چه کاری برات کرد که ازش ممنونی؟',
+  'یه صدا، بو یا مزه‌ی خوب امروز…',
+  'از کدوم سختیِ گذشته الان ممنونی؟',
+  'کدوم مهارتت امروز به دردت خورد؟',
+  'یه جای امن توی زندگیت کجاست؟',
+  'امروز چی باعث شد لبخند بزنی؟',
+  'یه نفر که بهت باور داشت رو یاد کن.',
+  'یه چیز توی خونه‌ت که دوستش داری.',
+  'امروز چی یاد گرفتی؟',
+  'کدوم لحظه‌ی امروز آروم بود؟',
+  'یه کار کوچیک که برای خودت کردی.',
+  'از خودِ پارسالت بابت چی ممنونی؟'
+];
+const MOODS = ['خیلی سخت','نه چندان','معمولی','خوب','عالی'];
+
+let S = {name:'', remind:'21:00', goals:[]};
+let E = {};
+let cur = keyOf(new Date());
+let db = null, uid = null, timers = {}, busy = {}, queued = {};
+
+try { const l = JSON.parse(localStorage.getItem('shokr') || 'null'); if (l) { S = {...S, ...l.S}; E = l.E || {}; } } catch(e) {}
+const local = () => { try { localStorage.setItem('shokr', JSON.stringify({S,E})); } catch(e) {} };
+
+const filled = e => e && ((e.g||[]).some(x=>x&&x.trim()) || (e.moment||'').trim() || (e.step||'').trim());
+
+function save(id, obj) {
+  local();
+  if (!db) return;
+  clearTimeout(timers[id]);
+  timers[id] = setTimeout(() => write(id, obj), 600);
+}
+async function write(id, obj) {
+  if (busy[id]) { queued[id] = obj; return; }
+  busy[id] = true;
+  try { await db.doc(`data/users/${uid}/${id}`).set(obj); $('saved').textContent = 'ذخیره شد'; }
+  catch(e) { $('saved').textContent = 'ذخیره روی سرور نشد، روی همین مرورگر نگه داشتم'; }
+  busy[id] = false;
+  if (queued[id]) { const q = queued[id]; delete queued[id]; write(id, q); }
+}
+
+function header() {
+  const h = new Date().getHours();
+  const g = h < 5 ? 'شب بخیر' : h < 12 ? 'صبح بخیر' : h < 16 ? 'ظهر بخیر' : h < 20 ? 'عصر بخیر' : 'شب بخیر';
+  $('hello').textContent = S.name ? `${g}، ${S.name}` : g;
+  $('date').textContent = faDate(keyOf(new Date()));
+  let n = 0, d = new Date();
+  if (!filled(E[keyOf(d)])) d.setDate(d.getDate()-1);
+  while (filled(E[keyOf(d)])) { n++; d.setDate(d.getDate()-1); }
+  $('streak').textContent = fa(n);
+  $('total').textContent = fa(Object.values(E).filter(filled).length);
+  const today = keyOf(new Date());
+  const [rh, rm] = (S.remind||'21:00').split(':').map(Number);
+  const now = new Date();
+  $('nudge').classList.toggle('on', !filled(E[today]) && (now.getHours()*60+now.getMinutes()) >= rh*60+rm);
+}
+
+let remIdx = -1;
+function remember(next) {
+  const pool = Object.entries(E).filter(([k,e]) => k !== keyOf(new Date()) && filled(e));
+  if (!pool.length) { $('remember').hidden = true; return; }
+  if (next || remIdx < 0 || remIdx >= pool.length) remIdx = Math.floor(Math.random()*pool.length);
+  const [k,e] = pool[remIdx];
+  const bits = [e.moment, ...(e.g||[])].filter(x=>x&&x.trim());
+  $('remDate').textContent = faDate(k);
+  $('remText').textContent = bits[Math.floor(Math.random()*bits.length)];
+  $('remember').hidden = false;
+  $('remNext').hidden = pool.length < 2 && bits.length < 2;
+}
+
+function fillDay() {
+  const e = E[cur] || {};
+  const isToday = cur === keyOf(new Date());
+  $('dayTitle').textContent = isToday ? 'امروز' : 'ویرایش یه روز گذشته';
+  $('dayDate').textContent = faDate(cur);
+  const di = Math.floor(dateOf(cur).getTime()/864e5);
+  $('prompt').textContent = 'سؤال امروز: ' + PROMPTS[((di % PROMPTS.length)+PROMPTS.length) % PROMPTS.length];
+  [0,1,2].forEach(i => { if (document.activeElement !== $('g'+i)) $('g'+i).value = (e.g||[])[i] || ''; });
+  for (const f of ['moment','step']) if (document.activeElement !== $(f)) $(f).value = e[f] || '';
+  $('moods').innerHTML = MOODS.map((m,i) => `<button type="button" data-m="${i}" aria-pressed="${e.mood===i}">${m}</button>`).join('');
+  $('goalChecks').hidden = !S.goals.length;
+  $('checks').innerHTML = S.goals.map(g => `<label><input type="checkbox" data-g="${esc(g.id)}" ${(e.done||[]).includes(g.id)?'checked':''}>${esc(g.text)}</label>`).join('');
+  $('toToday').classList.toggle('on', !isToday);
+}
+
+function strip() {
+  const today = keyOf(new Date()), out = [];
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate()-i); const k = keyOf(d);
+    out.push(`<i class="${filled(E[k])?'f':''} ${k===today?'t':''}" title="${esc(faDate(k,{day:'numeric',month:'long'}))}"></i>`);
+  }
+  $('strip').innerHTML = out.join('');
+}
+
+function list() {
+  const q = $('q').value.trim();
+  const rows = Object.entries(E).filter(([k,e]) => filled(e)).sort((a,b) => b[0].localeCompare(a[0]))
+    .filter(([k,e]) => !q || JSON.stringify(e).includes(q));
+  $('list').innerHTML = rows.length ? rows.map(([k,e]) => `
+    <article class="entry">
+      <h3>${esc(faDate(k))}<small>${e.mood!=null && MOODS[e.mood] ? 'حال: '+MOODS[e.mood] : ''}</small></h3>
+      ${(e.g||[]).some(x=>x&&x.trim()) ? `<ul>${e.g.filter(x=>x&&x.trim()).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      ${e.moment ? `<p><span class="k">لحظه‌ی خوب: </span>${esc(e.moment)}</p>` : ''}
+      ${e.step ? `<p><span class="k">قدم پیشرفت: </span>${esc(e.step)}</p>` : ''}
+      <button type="button" data-open="${k}">باز کردن و ویرایش</button>
+    </article>`).join('') : `<p class="empty">${q ? 'چیزی پیدا نشد.' : 'هنوز چیزی ننوشتی. از صفحه‌ی «امروز» شروع کن.'}</p>`;
+}
+
+function goals() {
+  const recent = Object.entries(E).filter(([k]) => (Date.now() - dateOf(k).getTime()) < 30*864e5);
+  $('goals').innerHTML = S.goals.length ? S.goals.map(g => {
+    const n = recent.filter(([k,e]) => (e.done||[]).includes(g.id)).length;
+    return `<div class="goal"><span>${esc(g.text)}</span><em>${fa(n)} بار در ۳۰ روز</em><button type="button" data-del="${esc(g.id)}" aria-label="حذف">حذف</button></div>`;
+  }).join('') : '<p class="empty">هنوز هدفی ننوشتی.</p>';
+  $('addGoal').hidden = S.goals.length >= 5;
+}
+
+function me() {
+  if (document.activeElement !== $('name')) $('name').value = S.name || '';
+  if (document.activeElement !== $('remind')) $('remind').value = S.remind || '21:00';
+}
+
+function all() { header(); remember(); fillDay(); strip(); list(); goals(); me(); }
+
+function edit(fn) {
+  const e = {g:['','',''], moment:'', step:'', mood:null, done:[], ...(E[cur]||{})};
+  e.g = [...e.g]; e.done = [...e.done];
+  fn(e); e.date = cur; e.t = Date.now();
+  E[cur] = e;
+  $('saved').textContent = 'در حال ذخیره…';
+  save('e-'+cur, e);
+  if (!db) $('saved').textContent = 'ذخیره شد';
+  header(); strip();
+}
+function setS(fn) { S = {...S, goals:[...S.goals]}; fn(S); save('settings', S); header(); }
+
+[0,1,2].forEach(i => $('g'+i).addEventListener('input', ev => edit(e => e.g[i] = ev.target.value)));
+for (const f of ['moment','step']) $(f).addEventListener('input', ev => edit(e => e[f] = ev.target.value));
+$('moods').addEventListener('click', ev => { const b = ev.target.closest('[data-m]'); if (!b) return; const m = +b.dataset.m; edit(e => e.mood = e.mood===m ? null : m); fillDay(); });
+$('checks').addEventListener('change', ev => { const id = ev.target.dataset.g; edit(e => { e.done = ev.target.checked ? [...new Set([...e.done,id])] : e.done.filter(x=>x!==id); }); goals(); });
+$('toToday').addEventListener('click', () => { cur = keyOf(new Date()); fillDay(); });
+$('remNext').addEventListener('click', () => remember(true));
+
+function show(v) {
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.v===v));
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id==='v-'+v));
+  if (v==='past') list(); if (v==='goals') goals();
+}
+document.querySelector('.tabs').addEventListener('click', ev => { const b = ev.target.closest('[data-v]'); if (b) show(b.dataset.v); });
+$('list').addEventListener('click', ev => { const b = ev.target.closest('[data-open]'); if (!b) return; cur = b.dataset.open; fillDay(); show('today'); window.scrollTo({top:0}); });
+$('q').addEventListener('input', list);
+$('addGoal').addEventListener('submit', ev => { ev.preventDefault(); const t = $('newGoal').value.trim(); if (!t || S.goals.length>=5) return; setS(s => s.goals.push({id:'g'+Date.now().toString(36), text:t})); $('newGoal').value=''; goals(); fillDay(); });
+$('goals').addEventListener('click', ev => { const b = ev.target.closest('[data-del]'); if (!b) return; setS(s => s.goals = s.goals.filter(g=>g.id!==b.dataset.del)); goals(); fillDay(); });
+$('name').addEventListener('input', ev => setS(s => s.name = ev.target.value.trim()));
+$('remind').addEventListener('change', ev => setS(s => s.remind = ev.target.value || '21:00'));
+$('copy').addEventListener('click', async () => {
+  const txt = Object.entries(E).filter(([k,e])=>filled(e)).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,e]) =>
+    [faDate(k), ...(e.g||[]).filter(Boolean).map(x=>'• '+x), e.moment?'لحظه‌ی خوب: '+e.moment:'', e.step?'قدم پیشرفت: '+e.step:''].filter(Boolean).join('\n')).join('\n\n');
+  try { await navigator.clipboard.writeText(txt || '—'); $('copied').textContent = 'کپی شد'; } catch(e) { $('copied').textContent = 'کپی نشد'; }
+});
+
+setInterval(() => { const k = keyOf(new Date()); header(); }, 60000);
+all();
+
+$('backup').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify({S,E,v:1})], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'shokr-backup-' + keyOf(new Date()) + '.json'; document.body.appendChild(a); a.click(); a.remove();
+  $('bmsg').textContent = 'فایل پشتیبان ساخته شد. توی Files نگهش دار.';
+});
+$('restore').addEventListener('change', async ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!d.E) throw 0;
+    S = {...S, ...d.S, goals:[...(d.S?.goals||[])]};
+    for (const [k,e] of Object.entries(d.E)) if (!E[k] || (e.t||0) >= (E[k].t||0)) E[k] = e;
+    local(); all(); $('bmsg').textContent = 'نوشته‌ها برگشتن.';
+  } catch(e) { $('bmsg').textContent = 'این فایل پشتیبانِ این دفتر نیست.'; }
+  ev.target.value = '';
+});
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
